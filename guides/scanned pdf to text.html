@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Extract Text from a Scanned PDF — CA Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#0B1D35; --gold:#C9A84C; --gold-lt:#E8C97A;
+      --cream:#F5F0E8; --muted:#8494A8; --white:#FFFFFF;
+      --border:#DDD5C8; --green:#2E7D52; --charcoal:#1E2D40;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--navy); }
+
+    /* NAV */
+    nav {
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 60px;
+      border-bottom: 2px solid var(--gold);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+    .nav-logo .badge {
+      width: 32px; height: 32px; background: var(--gold); color: var(--navy);
+      display: grid; place-items: center;
+      font-family: 'Playfair Display', serif; font-weight: 900; font-size: .9rem; border-radius: 5px;
+    }
+    .nav-logo span { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--white); }
+    .back-link { color: #8FA8C0; text-decoration: none; font-size: .85rem; }
+    .back-link:hover { color: var(--gold); }
+
+    /* PAGE HEADER */
+    .page-header { background: var(--navy); padding: 2.5rem 2.5rem 2rem; border-bottom: 1px solid rgba(201,168,76,.2); }
+    .tag {
+      font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .12em;
+      color: var(--gold); background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.25);
+      padding: .2rem .7rem; border-radius: 20px; display: inline-block; margin-bottom: .75rem;
+    }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 1.85rem; font-weight: 900; color: var(--white); margin-bottom: .4rem; }
+    .page-header p { color: #7A92A8; font-size: .93rem; max-width: 560px; line-height: 1.6; }
+    .meta { display: flex; gap: 1.5rem; margin-top: .9rem; flex-wrap: wrap; }
+    .meta span { font-size: .78rem; color: #607A90; font-family: 'DM Mono', monospace; }
+    .meta span b { color: var(--gold-lt); }
+
+    /* MAIN */
+    main { max-width: 780px; margin: 2.5rem auto; padding: 0 1.5rem 4rem; }
+
+    /* INTRO CALLOUT */
+    .callout {
+      background: var(--white); border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: 1.1rem 1.4rem; margin-bottom: 2rem;
+      font-size: .9rem; color: #3A4A5C; line-height: 1.7;
+    }
+    .callout strong { color: var(--navy); }
+
+    /* STEP */
+    .step {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 1.4rem; overflow: hidden;
+    }
+    .step-header {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--navy); padding: .9rem 1.4rem;
+    }
+    .step-num {
+      min-width: 32px; height: 32px;
+      background: var(--gold); color: var(--navy);
+      font-family: 'Playfair Display', serif; font-weight: 900; font-size: .95rem;
+      border-radius: 6px; display: grid; place-items: center;
+    }
+    .step-header h3 { color: var(--white); font-size: .97rem; font-weight: 600; }
+    .step-body { padding: 1.3rem 1.5rem; }
+    .step-body p { font-size: .9rem; color: #2A3A4C; line-height: 1.75; margin-bottom: .6rem; }
+    .step-body p:last-child { margin-bottom: 0; }
+
+    /* SCREENSHOT PLACEHOLDER */
+    .screenshot {
+      background: #EDF2F7;
+      border: 1.5px dashed #B0C4D8;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+      font-size: .82rem;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+    .screenshot .icon { font-size: 1.8rem; margin-bottom: .4rem; }
+
+    /* HIGHLIGHT BOX */
+    .highlight {
+      background: rgba(201,168,76,.08);
+      border: 1px solid rgba(201,168,76,.25);
+      border-radius: 8px;
+      padding: .85rem 1.1rem;
+      margin: .8rem 0;
+      font-size: .87rem;
+      color: var(--navy);
+      line-height: 1.6;
+    }
+    .highlight b { color: #7A5A10; }
+
+    /* PATH PILL */
+    .path {
+      display: inline-block;
+      background: var(--charcoal);
+      color: var(--gold-lt);
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      padding: .25rem .75rem;
+      border-radius: 5px;
+      letter-spacing: .03em;
+    }
+
+    /* TIP */
+    .tip {
+      background: rgba(46,125,82,.07);
+      border: 1px solid rgba(46,125,82,.25);
+      border-radius: 8px;
+      padding: .85rem 1.1rem;
+      margin: .8rem 0;
+      font-size: .86rem;
+      color: #1A4A30;
+      line-height: 1.6;
+    }
+    .tip::before { content: '💡 Tip: '; font-weight: 600; }
+
+    /* WARNING */
+    .warn {
+      background: rgba(185,64,64,.06);
+      border: 1px solid rgba(185,64,64,.2);
+      border-radius: 8px;
+      padding: .85rem 1.1rem;
+      margin: .8rem 0;
+      font-size: .86rem;
+      color: #6A1A1A;
+      line-height: 1.6;
+    }
+    .warn::before { content: '⚠️ Note: '; font-weight: 600; }
+
+    /* SUMMARY BOX */
+    .summary {
+      background: var(--navy);
+      border-radius: 12px;
+      padding: 1.5rem 1.7rem;
+      margin-top: 2rem;
+      color: var(--white);
+    }
+    .summary h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .summary ol { padding-left: 1.3rem; }
+    .summary li { font-size: .88rem; color: #9AB0C8; margin-bottom: .45rem; line-height: 1.5; }
+    .summary li b { color: var(--white); }
+
+    footer { text-align: center; padding: 2rem; font-size: .8rem; color: var(--muted); }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 1.2rem; }
+      .page-header { padding: 1.8rem 1.2rem 1.5rem; }
+      main { padding: 0 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="../index.html" class="nav-logo">
+    <div class="badge">CA</div>
+    <span>CA Tools</span>
+  </a>
+  <a href="../index.html" class="back-link">← Back to Home</a>
+</nav>
+
+<div class="page-header">
+  <div class="tag">📖 GUIDE</div>
+  <h1>How to Extract Text from a Scanned PDF</h1>
+  <p>Use Google Drive's built-in OCR to convert any scanned PDF into editable text — completely free, no software needed.</p>
+  <div class="meta">
+    <span><b>Method:</b> Google Drive (Free)</span>
+    <span><b>Time:</b> ~2 minutes</span>
+    <span><b>Requires:</b> Google Account</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="callout">
+    <strong>What is this for?</strong> When you receive a scanned PDF (like an old balance sheet, a printed GST notice, or a photocopied document), the text is actually an image — you can't copy or search it. Google Drive can read that image and convert it into real selectable text using OCR (Optical Character Recognition).
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <h3>Open Google Drive</h3>
+    </div>
+    <div class="step-body">
+      <p>Go to <strong>drive.google.com</strong> and sign in with your Google account.</p>
+      <div class="tip">Any free Gmail account works — no paid plan required.</div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <h3>Upload Your Scanned PDF</h3>
+    </div>
+    <div class="step-body">
+      <p>Click the <strong>+ New</strong> button (top left) → select <strong>File upload</strong>.</p>
+      <p>Choose your scanned PDF from your computer and wait for it to finish uploading. You'll see it appear in your Drive.</p>
+      <div class="screenshot">
+        <div class="icon">📁</div>
+        + New → File upload → select your .pdf file
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <h3>Open the PDF with Google Docs</h3>
+    </div>
+    <div class="step-body">
+      <p>Once uploaded, <strong>right-click</strong> the PDF file in Drive.</p>
+      <p>From the menu, go to: <span class="path">Open with → Google Docs</span></p>
+      <div class="highlight">
+        <b>Important:</b> Do NOT just double-click to open — that opens the PDF viewer which does not run OCR. You must specifically choose <em>Open with → Google Docs</em>.
+      </div>
+      <p>Google Drive will now process the file. This may take 10–30 seconds depending on the file size.</p>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <h3>View the Extracted Text</h3>
+    </div>
+    <div class="step-body">
+      <p>A new Google Docs file will open. You'll see two things:</p>
+      <p><strong>Top half</strong> — the original scanned image of your PDF page.</p>
+      <p><strong>Bottom half</strong> — the extracted text that Google has read from the scan.</p>
+      <div class="tip">The text quality depends on how clear the original scan is. A sharp, well-lit scan gives near-perfect results. A blurry or skewed scan may have some errors.</div>
+      <div class="warn">Numbers and special characters (₹, %, &) may sometimes be misread. Always verify figures before using them in working papers.</div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <h3>Copy or Download the Text</h3>
+    </div>
+    <div class="step-body">
+      <p>You can now <strong>select all text</strong> (Ctrl+A) and copy it into Excel, Word, or any other tool.</p>
+      <p>Or download the file as a proper Word document: <span class="path">File → Download → Microsoft Word (.docx)</span></p>
+      <p>Or as plain text: <span class="path">File → Download → Plain Text (.txt)</span></p>
+      <div class="tip">If you only need the text (not the scanned image at the top), scroll past the image in the Google Doc — all the extracted text is below it and is fully selectable and editable.</div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <h3>For Multi-Page PDFs</h3>
+    </div>
+    <div class="step-body">
+      <p>Google Drive handles multi-page scanned PDFs the same way — it processes all pages and extracts text from each one sequentially in the same document.</p>
+      <p>However, for very large PDFs (50+ pages), the process may take a minute or two.</p>
+      <div class="warn">Google Drive OCR works best on PDFs up to around 2MB and 50 pages. Very large files may time out or produce incomplete results — split them first if needed.</div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <h3>✦ Quick Recap</h3>
+    <ol>
+      <li><b>Go to</b> drive.google.com and log in</li>
+      <li><b>Upload</b> your scanned PDF via + New → File upload</li>
+      <li><b>Right-click</b> the file → Open with → Google Docs</li>
+      <li><b>Wait</b> 10–30 seconds for OCR to complete</li>
+      <li><b>Copy</b> the extracted text or download as .docx / .txt</li>
+      <li><b>Verify</b> numbers and special characters before use</li>
+    </ol>
+  </div>
+
+</main>
+
+<footer>
+  <a href="../index.html">← CA Tools Home</a> · All guides are for informational purposes only.
+</footer>
+
+</body>
+</html>
