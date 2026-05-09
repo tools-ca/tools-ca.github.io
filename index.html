@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Tools — GST & Tally Tools for CAs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #0B1D35;
+      --gold:    #C9A84C;
+      --gold-lt: #E8C97A;
+      --cream:   #F5F0E8;
+      --charcoal:#1E2D40;
+      --muted:   #8494A8;
+      --white:   #FFFFFF;
+      --card-bg: #FFFFFF;
+      --border:  #DDD5C8;
+      --red:     #B94040;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--gold);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .nav-logo .badge {
+      width: 36px; height: 36px;
+      background: var(--gold);
+      color: var(--navy);
+      display: grid; place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1rem;
+      border-radius: 6px;
+    }
+    .nav-logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.03em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: #B0BEC5;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 0.4rem 0.9rem;
+      border-radius: 5px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: var(--navy);
+      padding: 5rem 2.5rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 80%, rgba(201,168,76,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(201,168,76,0.07) 0%, transparent 70%);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.35);
+      color: var(--gold-lt);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      padding: 0.35rem 1rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.12;
+      max-width: 780px;
+      margin: 0 auto 1.25rem;
+      animation: fadeDown 0.6s 0.1s ease both;
+    }
+    .hero h1 em {
+      color: var(--gold);
+      font-style: normal;
+    }
+    .hero p {
+      color: #8FA8C0;
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      animation: fadeDown 0.6s 0.2s ease both;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown 0.6s 0.3s ease both;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.6rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+      box-shadow: 0 4px 18px rgba(201,168,76,0.35);
+    }
+    .btn-gold:hover { background: var(--gold-lt); box-shadow: 0 6px 24px rgba(201,168,76,0.45); }
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.07); }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      background: var(--charcoal);
+      padding: 1.2rem 2rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .stat { text-align: center; }
+    .stat .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { padding: 4rem 2.5rem; }
+    .section-head {
+      text-align: center;
+      margin-bottom: 2.8rem;
+    }
+    .section-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+    }
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ─── TOOLS GRID ─── */
+    #tools { background: var(--cream); }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .tool-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(11,29,53,0.1);
+      border-color: var(--gold);
+    }
+    .tool-card:hover::before { transform: scaleX(1); }
+    .tool-icon {
+      width: 44px; height: 44px;
+      background: rgba(201,168,76,0.12);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.3rem;
+    }
+    .tool-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .tool-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .tool-card .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      font-family: 'DM Mono', monospace;
+      background: var(--cream);
+      color: var(--navy);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+    .coming-soon {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .coming-soon:hover { transform: none; box-shadow: none; border-color: var(--border); }
+    .coming-soon::before { display: none; }
+    .chip.new { background: rgba(201,168,76,0.15); color: var(--gold); border-color: rgba(201,168,76,0.3); }
+    .chip.soon { background: rgba(185,64,64,0.1); color: var(--red); border-color: rgba(185,64,64,0.2); }
+
+    /* ─── GUIDES ─── */
+    #guides { background: var(--cream); }
+    .guides-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .guide-row {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1.1rem 1.4rem;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .guide-row:hover {
+      border-color: var(--gold);
+      box-shadow: 0 4px 16px rgba(11,29,53,0.07);
+    }
+    .guide-icon {
+      font-size: 1.4rem;
+      min-width: 40px;
+      text-align: center;
+    }
+    .guide-text h4 {
+      font-weight: 600;
+      font-size: 0.97rem;
+      color: var(--navy);
+      margin-bottom: 0.15rem;
+    }
+    .guide-text p {
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    .guide-arrow {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy);
+      color: #607080;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(201,168,76,0.15);
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      section { padding: 3rem 1.2rem; }
+      .stats-bar { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="badge">CA</div>
+    <span>CA Tools</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#tools" class="active">Tools</a></li>
+    <li><a href="#guides">Guides</a></li>
+    <li><a href="https://github.com/siddartha-476" target="_blank">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">GST · TALLY · CA PRACTICE TOOLS</div>
+  <h1>Browser-Based Tools<br>for <em>CA Practice</em></h1>
+  <p>Free HTML tools for GST return consolidation, Tally data conversion, and more — no installation, no login, runs entirely in your browser.</p>
+  <div class="hero-btns">
+    <a href="#tools" class="btn btn-gold">⚙️ Explore Tools</a>
+    <a href="#guides" class="btn btn-outline">📖 View Guides</a>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="num">4</div>
+    <div class="lbl">Tools Available</div>
+  </div>
+  <div class="stat">
+    <div class="num">100%</div>
+    <div class="lbl">Browser-Based</div>
+  </div>
+  <div class="stat">
+    <div class="num">0</div>
+    <div class="lbl">Install Required</div>
+  </div>
+  <div class="stat">
+    <div class="num">Free</div>
+    <div class="lbl">Always</div>
+  </div>
+</div>
+
+<!-- TOOLS SECTION -->
+<section id="tools">
+  <div class="section-head">
+    <div class="section-tag">⚙️ HTML Tools</div>
+    <h2>GST & Tally Tools</h2>
+    <p>Open in any browser — no Excel macros, no software install, no data sent to any server.</p>
+  </div>
+  <div class="tools-grid">
+
+    <a href="tools/gstr1-consolidator.html" class="tool-card">
+      <div class="tool-icon">🧾</div>
+      <h3>GSTR-1 Consolidator</h3>
+      <p>Upload multiple GSTR-1 JSON files and consolidate all B2B, B2C, CDNR, and other tables into a single clean summary.</p>
+      <div class="chip new">● Live</div>
+    </a>
+
+    <a href="tools/gstr2b-consolidator.html" class="tool-card">
+      <div class="tool-icon">📥</div>
+      <h3>GSTR-2B Consolidator</h3>
+      <p>Merge multiple GSTR-2B JSON files across months or GSTINs into one consolidated ITC statement.</p>
+      <div class="chip new">● Live</div>
+    </a>
+
+    <a href="tools/gstr3b-consolidator.html" class="tool-card">
+      <div class="tool-icon">📋</div>
+      <h3>GSTR-3B Consolidator</h3>
+      <p>Aggregate GSTR-3B returns across periods or entities — compare liability vs ITC utilisation at a glance.</p>
+      <div class="chip new">● Live</div>
+    </a>
+
+    <a href="tools/tally-xml-to-xlsx.html" class="tool-card">
+      <div class="tool-icon">🔄</div>
+      <h3>Tally XML → XLSX Converter</h3>
+      <p>Paste or upload a Tally XML export and get a clean, formatted Excel-compatible spreadsheet instantly.</p>
+      <div class="chip new">● Live</div>
+    </a>
+
+    <!-- FUTURE TOOLS: copy a .tool-card block below and change href, icon, title, description, and chip -->
+    <!--
+    <a href="tools/your-tool.html" class="tool-card">
+      <div class="tool-icon">🔧</div>
+      <h3>Your Tool Name</h3>
+      <p>Short description of what this tool does.</p>
+      <div class="chip new">● Live</div>
+    </a>
+    -->
+
+  </div>
+</section>
+
+<!-- GUIDES SECTION -->
+<section id="guides">
+  <div class="section-head">
+    <div class="section-tag">📖 How-to Guides</div>
+    <h2>Working Guides</h2>
+    <p>Step-by-step instructions for getting the most out of each tool.</p>
+  </div>
+  <div class="guides-list">
+
+    <a href="guides/how-to-use-gstr1-consolidator.html" class="guide-row">
+      <div class="guide-icon">🧾</div>
+      <div class="guide-text">
+        <h4>How to Use the GSTR-1 Consolidator</h4>
+        <p>Download JSON from the GST portal, upload here, and get a merged summary.</p>
+      </div>
+      <div class="guide-arrow">→</div>
+    </a>
+
+    <a href="guides/how-to-use-gstr2b-consolidator.html" class="guide-row">
+      <div class="guide-icon">📥</div>
+      <div class="guide-text">
+        <h4>How to Use the GSTR-2B Consolidator</h4>
+        <p>Combine GSTR-2B files across months and reconcile ITC effortlessly.</p>
+      </div>
+      <div class="guide-arrow">→</div>
+    </a>
+
+    <a href="guides/how-to-use-gstr3b-consolidator.html" class="guide-row">
+      <div class="guide-icon">📋</div>
+      <div class="guide-text">
+        <h4>How to Use the GSTR-3B Consolidator</h4>
+        <p>Aggregate multiple GSTR-3B returns and spot liability vs ITC gaps.</p>
+      </div>
+      <div class="guide-arrow">→</div>
+    </a>
+
+    <a href="guides/tally-xml-export-guide.html" class="guide-row">
+      <div class="guide-icon">🔄</div>
+      <div class="guide-text">
+        <h4>Exporting XML from Tally & Converting to XLSX</h4>
+        <p>How to export data from Tally Prime / ERP 9 and use the converter tool.</p>
+      </div>
+      <div class="guide-arrow">→</div>
+    </a>
+
+    <a href="guides/using-tools-offline.html" class="guide-row">
+      <div class="guide-icon">💾</div>
+      <div class="guide-text">
+        <h4>Using Any Tool Offline</h4>
+        <p>Save the tool HTML to your desktop and use it without an internet connection.</p>
+      </div>
+      <div class="guide-arrow">→</div>
+    </a>
+
+    <!-- ADD MORE GUIDES: copy a .guide-row block above -->
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CA Tools</div>
+  <p>Browser-based GST & Tally tools for CA practice · Hosted on <a href="https://pages.github.com" target="_blank">GitHub Pages</a> · Always free</p>
+  <p style="margin-top:0.5rem;">
+    <a href="https://github.com/siddartha-476" target="_blank">GitHub</a> ·
+    <a href="#tools">Tools</a> ·
+    <a href="#guides">Guides</a>
+  </p>
+</footer>
+
+</body>
+</html>
